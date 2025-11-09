@@ -1,0 +1,5 @@
+id,capacity,available,location_lat,location_lon
+Witch A,15,True,32.776,-96.8
+Witch B,12,True,32.78,-96.79
+Witch C,10,True,32.77,-96.79
+Wizard D,18,True,32.775,-96.795

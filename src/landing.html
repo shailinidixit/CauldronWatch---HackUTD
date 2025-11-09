@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CauldronWatch — Wizarding Monitoring Landing</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+  /* ============================================================
+     CauldronWatch — Harry-Potter-inspired, Codédex-like landing
+     Ready-to-use single-page HTML + CSS (small demo JS follows)
+     ============================================================ */
+
+  /* checking: theme variables */
+  :root{
+    --bg:#0b1030;                  /* deep indigo / midnight */
+    --panel:#0f1724;               /* card background */
+    --muted:#9aa3ad;               /* secondary text */
+    --gold:#e0c068;                /* reward / highlight */
+    --emerald:#0fb07a;             /* house-green accent */
+    --crimson:#b83b3b;             /* house-red accent */
+    --royal:#355c9c;               /* house-blue accent */
+    --glass: rgba(255,255,255,0.03);
+    --card-border: rgba(255,255,255,0.04);
+    --accent-glow: 0 8px 32px rgba(111,66,193,0.12);
+    --radius-lg: 12px;
+    --radius-sm: 8px;
+    --ui-gap: 16px;
+    --health-percent: 82;          /* demo variable (0-100) */
+  }
+
+  /* base */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(53,92,156,0.06), transparent 8%),
+                linear-gradient(180deg, var(--bg), #070814 60%);
+    color:#e9eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:24px;
+    line-height:1.35;
+  }
+
+  /* layout grid */
+  .container{
+    max-width:1280px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:24px;
+    align-items:start;
+  }
+  main.hero{
+    grid-column:1 / 2;
+  }
+  aside.sidebar{
+    grid-column:2 / 3;
+  }
+
+  /* header / sticky top bar */
+  header.topbar{
+    position:sticky;
+    top:18px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    justify-content:space-between;
+    margin-bottom:16px;
+    z-index:40;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .crest{
+    width:56px;
+    height:56px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(224,192,104,0.14), rgba(224,192,104,0.06));
+    border:1px solid rgba(255,255,255,0.04);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: var(--accent-glow);
+  }
+  .brand h1{
+    margin:0;
+    font-family:"Cinzel", serif;
+    font-weight:600;
+    letter-spacing:0.6px;
+    font-size:20px;
+    line-height:1;
+    color:linear-gradient(90deg,var(--gold),#fff);
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  /* potion / health bottle */
+  .health-wrap{
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  /* bottle (SVG) container */
+  .potion{
+    width:180px;
+    height:56px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    padding:8px 12px;
+    border-radius:10px;
+    border:1px solid var(--card-border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .potion svg{height:44px; width:auto; opacity:0.98}
+  .potion .meta{font-size:13px; color:var(--muted)}
+  .potion .value{font-weight:700; font-size:16px; color:var(--gold)}
+
+  /* potion bottle HP fill — controlled by CSS variable --health-percent */
+  .bottle {
+    width:36px;
+    height:40px;
+    position:relative;
+    border-radius:6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.04);
+    overflow:hidden;
+  }
+  .bottle .fill {
+    position:absolute;
+    left:0; right:0; bottom:0;
+    /* height uses var to demonstrate dynamic fill */
+    height: calc(var(--health-percent) * 1%);
+    background: linear-gradient(180deg, rgba(15,176,122,0.95), rgba(224,192,104,0.9)); /* emerald → gold blend */
+    transition: height 650ms cubic-bezier(.2,.9,.2,1);
+    box-shadow: inset 0 6px 18px rgba(0,0,0,0.25), 0 6px 22px rgba(15,176,122,0.08);
+  }
+
+  /* main content map grid */
+  .map {
+    margin-top:18px;
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:16px;
+  }
+
+  /* quest-card: parchment / stone look with illuminated border */
+  .quest-card{
+    position:relative;
+    padding:18px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    border:1px solid var(--card-border);
+    box-shadow: 0 10px 30px rgba(2,6,12,0.6);
+    min-height:120px;
+    overflow:hidden;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  /* checking: subtle parchment fold pseudo */
+  .quest-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.012), rgba(0,0,0,0.02));
+    mix-blend-mode: overlay;
+    border-radius:inherit;
+    pointer-events:none;
+  }
+  .quest-card:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(2,6,12,0.8), 0 0 40px rgba(111,66,193,0.06);
+  }
+  .qc-title{
+    font-family:"Cinzel", serif;
+    font-size:14px;
+    margin-bottom:8px;
+    color:var(--gold);
+  }
+  .qc-body{ color:#dfe8ef; font-size:13px; }
+
+  /* badge: round shield with bevel and gold accent */
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:54px; height:54px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(246,200,95,0.14), rgba(255,255,255,0.02));
+    border:1px solid rgba(246,200,95,0.18);
+    color:#1b1111;
+    font-weight:700;
+    box-shadow: 0 8px 24px rgba(224,192,104,0.12), inset 0 -6px 14px rgba(0,0,0,0.12);
+    margin-right:10px;
+  }
+  .badge.small { width:40px; height:40px; font-size:12px; border-radius:8px; }
+
+  /* sidebar parchment texture and alerts list */
+  .sidebar .paper{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02)),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.00) 1px, rgba(255,255,255,0.01) 2px);
+    border-radius:12px;
+    padding:16px;
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .paper h3{ margin:0 0 8px 0; font-family:"Cinzel", serif; color:var(--gold) }
+  .alert-item{
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02));
+    padding:10px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.02);
+    margin-bottom:10px;
+    color:#efe7d3;
+  }
+  .alert-item .meta{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .alert-item .title{ font-weight:600; color:#ffd; }
+
+  /* magic-button primary */
+  .magic-button{
+    display:inline-block;
+    padding:10px 18px;
+    border-radius:10px;
+    background: linear-gradient(90deg, var(--crimson), #ff6b6b);
+    color:white;
+    font-weight:700;
+    border: none;
+    cursor:pointer;
+    box-shadow: 0 8px 40px rgba(184,59,59,0.16);
+    transition: transform .18s ease, box-shadow .18s ease;
+    text-transform:uppercase;
+    letter-spacing:0.9px;
+  }
+  .magic-button:hover{
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 16px 60px rgba(184,59,59,0.22), 0 0 28px rgba(224,192,104,0.06);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%{ filter:brightness(1) }
+    50%{ filter:brightness(1.06) }
+    100%{ filter:brightness(1) }
+  }
+
+  /* footer house cup */
+  footer.houses{
+    margin-top:22px;
+    padding:14px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02));
+    border:1px solid rgba(255,255,255,0.03);
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .house{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex:1;
+    min-width:120px;
+  }
+  .house .bar{
+    height:10px;
+    background: rgba(255,255,255,0.03);
+    border-radius:6px;
+    overflow:hidden;
+    flex:1;
+  }
+  .house .fill{ height:100%; width:40%; background:var(--gold); }
+
+  /* responsive */
+  @media (max-width:980px){
+    .container{ grid-template-columns:1fr; }
+    aside.sidebar{ order:2; }
+  }
+
+  /* small utilities */
+  .muted{ color:var(--muted); font-size:13px; }
+  .spacer{ height:14px }
+  </style>
+  </head>
+
+<body>
+  <!-- PAGE: Top header and health -->
+  <header class="topbar container" aria-hidden="false" role="banner">
+    <div class="brand" style="grid-column:1/2">
+      <div class="crest" aria-hidden="true">
+        <!-- small SVG wand + star to avoid external images -->
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="10" width="18" height="6" rx="2" fill="rgba(255,255,255,0.02)"/>
+          <path d="M6 8L10 4" stroke="#e0c068" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="18" cy="6" r="2.2" fill="#e0c068"/>
+        </svg>
+      </div>
+
+      <div>
+        <h1 style="margin:0; font-size:20px; color:var(--gold)">CauldronWatch — Wizarding Ops</h1>
+        <div class="subtitle muted">Ministry of Magic Status · Real-time potion telemetry</div>
+      </div>
+    </div>
+
+    <div class="health-wrap" style="justify-self:end;">
+      <div class="potion" role="region" aria-label="System health">
+        <div class="bottle" style="--health-percent: var(--health-percent);">
+          <div class="fill"></div>
+        </div>
+        <div class="meta">
+          <div style="font-size:12px;color:var(--muted)">Charm Energy</div>
+          <div class="value" id="health-value">--%</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- main page grid -->
+  <div class="container" role="main">
+    <main class="hero">
+      <!-- The Marauder's Map (grid of key regions / cards) -->
+      <section>
+        <div style="display:flex; justify-content:space-between; align-items:end;">
+          <h2 style="margin:0; font-family:'Cinzel',serif; color:var(--gold)">The Marauder's Map</h2>
+          <div>
+            <button class="magic-button" onclick="simulateAlert()">Resolve Alert</button>
+          </div>
+        </div>
+
+        <div class="map" aria-live="polite" style="margin-top:12px;">
+          <article class="quest-card" aria-label="API Gateway">
+            <div class="qc-title">API Gateway — Forbidden Forest</div>
+            <div class="qc-body">Requests / sec: <strong>420</strong><br><span class="muted">Latency: 82ms</span></div>
+          </article>
+
+          <article class="quest-card" aria-label="Database">
+            <div class="qc-title">Database — Chamber of Secrets</div>
+            <div class="qc-body">Active connections: <strong>112</strong><br><span class="muted">Slow queries: 3</span></div>
+          </article>
+
+          <article class="quest-card" aria-label="Frontend">
+            <div class="qc-title">Frontend — Great Hall</div>
+            <div class="qc-body">Active sessions: <strong>1,248</strong><br><span class="muted">Errors: 1 (P2)</span></div>
+          </article>
+
+          <article class="quest-card" aria-label="Worker Queue">
+            <div class="qc-title">Worker Mines — Owlery</div>
+            <div class="qc-body">Jobs queued: <strong>24</strong><br><span class="muted">Processing rate: 34 / min</span></div>
+          </article>
+        </div>
+
+        <div class="spacer"></div>
+
+        <!-- a quick badges row -->
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div class="badge">🏅</div>
+          <div>
+            <div style="font-size:13px; color:var(--muted)">Current Level</div>
+            <div style="font-weight:700; font-size:18px">Level 12 — <span style="color:var(--gold)">1200 XP</span></div>
+          </div>
+        </div>
+
+        <div style="height:18px"></div>
+
+        <!-- charts / lower section placeholder -->
+        <section style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+          <div class="quest-card">
+            <div class="qc-title">Potion Volume (recent)</div>
+            <div class="qc-body muted">Sparkline / chart placeholder — integrate your charting library here.</div>
+          </div>
+          <div class="quest-card">
+            <div class="qc-title">Temperature Trends</div>
+            <div class="qc-body muted">Sparkline / chart placeholder — integrate your charting library here.</div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Sidebar: Daily Prophet / Inventory -->
+    <aside class="sidebar">
+      <div class="paper">
+        <h3>Daily Prophet — Alerts</h3>
+
+        <div class="alert-item" id="alert-1">
+          <div class="title">Cauldron C4 — Missing Ticket (P1)</div>
+          <div class="meta">09:21:10 · Source: cauldronwatch</div>
+          <div class="muted">Volume low · Temperature below threshold</div>
+        </div>
+
+        <div class="alert-item" id="alert-2">
+          <div class="title">Worker queue backlog (P2)</div>
+          <div class="meta">09:19:22 · Source: worker-mines</div>
+          <div class="muted">24 jobs queued</div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <h3>Inventory — Badges</h3>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <div class="badge small" title="Zen Master">ZM</div>
+          <div class="badge small" title="Bug Hunter">BH</div>
+          <div class="badge small" title="Night Watch">NW</div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <h3>Quick Actions</h3>
+        <div style="display:flex; gap:8px; flex-direction:column">
+          <button class="magic-button" style="background:linear-gradient(90deg,var(--emerald),#20c98a)" onclick="simulateHeal()">Cast Heal</button>
+          <button class="magic-button" style="background:linear-gradient(90deg,var(--royal),#5b7fe0)" onclick="simulateLevel()">Grant XP</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- footer: House Cup -->
+  <div class="container" style="max-width:1280px; margin-top:18px;">
+    <footer class="houses" style="grid-column:1 / 3">
+      <div style="min-width:280px">
+        <div style="font-family:'Cinzel',serif; font-size:15px; color:var(--gold); margin-bottom:6px;">House Cup — System Points</div>
+        <div class="muted">Points this sprint</div>
+      </div>
+
+      <div class="house">
+        <div style="width:44px; font-weight:700; color:var(--crimson)">Gryffindor</div>
+        <div class="bar"><div class="fill" style="background:var(--crimson); width: 78%"></div></div>
+        <div style="min-width:40px; text-align:right; color:var(--muted)">780</div>
+      </div>
+
+      <div class="house">
+        <div style="width:44px; font-weight:700; color:var(--emerald)">Slytherin</div>
+        <div class="bar"><div class="fill" style="background:var(--emerald); width: 92%"></div></div>
+        <div style="min-width:40px; text-align:right; color:var(--muted)">920</div>
+      </div>
+
+      <div class="house">
+        <div style="width:44px; font-weight:700; color:var(--royal)">Ravenclaw</div>
+        <div class="bar"><div class="fill" style="background:var(--royal); width: 64%"></div></div>
+        <div style="min-width:40px; text-align:right; color:var(--muted)">640</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- small demo JS: updates health display from CSS variable; simulates actions -->
+  <script>
+    (function init(){
+      // checking: read CSS variable --health-percent and display in UI
+      const root = getComputedStyle(document.documentElement);
+      const hv = root.getPropertyValue('--health-percent')?.trim() || '0';
+      const healthValueEl = document.getElementById('health-value');
+      healthValueEl.textContent = hv + '%';
+
+      // write bottle color thresholds (optional visual tweak)
+      const fill = document.querySelector('.bottle .fill');
+      const n = parseInt(hv,10);
+      if(n >= 99) {
+        fill.style.background = 'linear-gradient(180deg,#26d07f,#f0e68c)'; // perfect green->gold
+      } else if(n >= 95) {
+        fill.style.background = 'linear-gradient(180deg,#f0d86a,#f0a94a)'; // warning gold
+      } else {
+        fill.style.background = 'linear-gradient(180deg,#ff6b6b,#b83b3b)'; // critical red
+      }
+    })();
+
+    // demo actions to change health and trigger UI transitions
+    function simulateAlert(){
+      // reduce health by random amount and show quick UI change
+      const curr = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--health-percent') || 82,10);
+      const newVal = Math.max(4, curr - (8 + Math.floor(Math.random()*20)));
+      document.documentElement.style.setProperty('--health-percent', newVal);
+      document.getElementById('health-value').textContent = newVal + '%';
+      // adjust color
+      const fill = document.querySelector('.bottle .fill');
+      if(newVal >= 95) fill.style.background = 'linear-gradient(180deg,#26d07f,#f0e68c)';
+      else if(newVal >= 95) fill.style.background = 'linear-gradient(180deg,#f0d86a,#f0a94a)';
+      else fill.style.background = 'linear-gradient(180deg,#ff6b6b,#b83b3b)';
+      // animate an alert card (visual demo)
+      const a = document.getElementById('alert-1');
+      if(a){ a.style.transform='translateX(8px)'; setTimeout(()=>a.style.transform='translateX(0)',220); }
+    }
+
+    function simulateHeal(){
+      const curr = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--health-percent') || 82,10);
+      const newVal = Math.min(100, curr + (8 + Math.floor(Math.random()*12)));
+      document.documentElement.style.setProperty('--health-percent', newVal);
+      document.getElementById('health-value').textContent = newVal + '%';
+      // color
+      const fill = document.querySelector('.bottle .fill');
+      if(newVal >= 99) fill.style.background = 'linear-gradient(180deg,#26d07f,#f0e68c)';
+      else if(newVal >= 95) fill.style.background = 'linear-gradient(180deg,#f0d86a,#f0a94a)';
+      else fill.style.background = 'linear-gradient(180deg,#ff6b6b,#b83b3b)';
+    }
+
+    function simulateLevel(){
+      // quick floating confetti text (small)
+      const el = document.createElement('div');
+      el.textContent = 'Level Up! +200 XP';
+      el.style.position='fixed';
+      el.style.right='34px';
+      el.style.top='120px';
+      el.style.background='linear-gradient(90deg,#f6c85f,#ffd78f)';
+      el.style.color='#161616';
+      el.style.padding='10px 14px';
+      el.style.borderRadius='10px';
+      el.style.boxShadow='0 12px 36px rgba(246,200,95,0.12)';
+      el.style.fontWeight='700';
+      document.body.appendChild(el);
+      setTimeout(()=> el.remove(), 1800);
+    }
+  </script>
+</body>
+</html>
