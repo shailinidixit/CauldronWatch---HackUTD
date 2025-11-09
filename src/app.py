@@ -179,7 +179,7 @@ st.markdown(CSS, unsafe_allow_html=True)
 # ---------- Header ----------
 col1, col2 = st.columns([0.85, 0.15])
 with col1:
-    st.markdown("## CauldronWatch: The Wizarding Operations Dashboard")
+    st.markdown("##  CauldronWatch: The Wizarding Operations Dashboard")
     st.markdown(
         "<div class='small-muted'>Track system potions, detect dark magic, and protect your realm from digital mischief.</div>",
         unsafe_allow_html=True
